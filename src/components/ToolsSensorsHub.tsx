@@ -13,17 +13,26 @@ import {
   Zap, 
   ShieldAlert,
   Flame,
-  Search
+  Search,
+  Heart,
+  ShoppingCart,
+  Plus
 } from 'lucide-react';
 
 interface ToolsSensorsHubProps {
   openMentorWithContext: (context: string) => void;
   searchQuery: string;
+  favoriteComponentIds?: string[];
+  onToggleFavoriteComponent?: (componentId: string) => void;
+  onAddComponentToShopping?: (comp: ComponentItem) => void;
 }
 
 export const ToolsSensorsHub: React.FC<ToolsSensorsHubProps> = ({
   openMentorWithContext,
   searchQuery,
+  favoriteComponentIds = [],
+  onToggleFavoriteComponent,
+  onAddComponentToShopping,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'sensors' | 'actuators' | 'fabrication' | 'workbench'>('sensors');
   const [selectedComponent, setSelectedComponent] = useState<ComponentItem | null>(null);
@@ -98,6 +107,8 @@ export const ToolsSensorsHub: React.FC<ToolsSensorsHubProps> = ({
       {/* Grid of Components */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 min-w-0 max-w-full">
         {filteredItems.map((item) => {
+          const isFav = favoriteComponentIds.includes(item.id);
+
           return (
             <div
               key={item.id}
@@ -109,9 +120,26 @@ export const ToolsSensorsHub: React.FC<ToolsSensorsHubProps> = ({
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#18181b] text-[#a1a1aa] border border-[#27272a] uppercase tracking-wider">
                     {item.category}
                   </span>
-                  <span className="text-xs text-[#f27d26] font-mono font-medium">
-                    {item.priceEstimate}
-                  </span>
+                  
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-[#f27d26] font-mono font-medium">
+                      {item.priceEstimate}
+                    </span>
+
+                    {onToggleFavoriteComponent && (
+                      <button
+                        onClick={() => onToggleFavoriteComponent(item.id)}
+                        className={`p-1.5 rounded-lg border transition-all ${
+                          isFav
+                            ? 'bg-rose-950/50 border-rose-800/60 text-rose-500'
+                            : 'bg-[#18181b] border-[#27272a] text-[#71717a] hover:text-white'
+                        }`}
+                        title={isFav ? 'Remover dos favoritos' : 'Favoritar componente'}
+                      >
+                        <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : ''}`} />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <h3 className="text-sm sm:text-base font-semibold text-white mb-1.5 leading-snug">
@@ -197,14 +225,28 @@ export const ToolsSensorsHub: React.FC<ToolsSensorsHubProps> = ({
                   </div>
                 )}
 
-                {/* Ask AI button */}
-                <button
-                  onClick={() => openMentorWithContext(`Como conectar e programar o componente ${item.name}?`)}
-                  className="mt-3 w-full flex items-center justify-center gap-1.5 bg-[#18181b] hover:bg-[#202024] text-[#f4f4f5] hover:text-[#f27d26] py-2 rounded-lg text-xs font-semibold uppercase tracking-wider border border-[#27272a] hover:border-[#f27d26]/40 transition-all"
-                >
-                  <Flame className="w-3.5 h-3.5 text-[#f27d26]" />
-                  <span>Dúvida com Mentor IA</span>
-                </button>
+                {/* Bottom Action buttons */}
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {onAddComponentToShopping && (
+                    <button
+                      onClick={() => onAddComponentToShopping(item)}
+                      className="flex items-center justify-center gap-1 bg-[#18181b] hover:bg-[#202024] text-[#f27d26] py-2 rounded-lg text-xs font-bold uppercase tracking-wider border border-[#f27d26]/40 transition-all"
+                    >
+                      <ShoppingCart className="w-3.5 h-3.5" />
+                      <span>+ Carrinho</span>
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => openMentorWithContext(`Como conectar e programar o componente ${item.name}?`)}
+                    className={`flex items-center justify-center gap-1.5 bg-[#18181b] hover:bg-[#202024] text-[#f4f4f5] hover:text-[#f27d26] py-2 rounded-lg text-xs font-semibold uppercase tracking-wider border border-[#27272a] hover:border-[#f27d26]/40 transition-all ${
+                      !onAddComponentToShopping ? 'col-span-2' : ''
+                    }`}
+                  >
+                    <Flame className="w-3.5 h-3.5 text-[#f27d26]" />
+                    <span>Dúvida IA</span>
+                  </button>
+                </div>
               </div>
             </div>
           );

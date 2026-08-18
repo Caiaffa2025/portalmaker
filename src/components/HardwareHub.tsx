@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BOARDS_DATA } from '../data/hardwareData';
 import { BoardSpec, TabType } from '../types';
+import { LandingQuickNavDirectory } from './LandingQuickNavDirectory';
 import { 
   Cpu, 
   Wifi, 
@@ -19,10 +20,13 @@ import {
   Calculator,
   HelpCircle,
   ShoppingBag,
+  ShoppingCart,
   Wrench,
   Grid,
   Compass,
-  CheckCircle2
+  CheckCircle2,
+  Heart,
+  Plus
 } from 'lucide-react';
 import { NAV_GROUPS } from './Navbar';
 
@@ -30,15 +34,23 @@ interface HardwareHubProps {
   onSelectProjectForBoard?: (boardName: string) => void;
   openMentorWithContext: (context: string) => void;
   onOpenElectronicsGuide?: () => void;
+  openProtoboardModal?: () => void;
   onNavigateTab?: (tab: TabType) => void;
   searchQuery: string;
+  favoriteBoardIds?: string[];
+  onToggleFavoriteBoard?: (boardId: string) => void;
+  onAddBoardToShopping?: (board: BoardSpec) => void;
 }
 
 export const HardwareHub: React.FC<HardwareHubProps> = ({
   openMentorWithContext,
   onOpenElectronicsGuide,
+  openProtoboardModal,
   onNavigateTab,
   searchQuery,
+  favoriteBoardIds = [],
+  onToggleFavoriteBoard,
+  onAddBoardToShopping,
 }) => {
   const [selectedFamily, setSelectedFamily] = useState<'all' | 'arduino' | 'esp' | 'pico' | 'stm32' | 'raspberry'>('all');
   const [activeBoard, setActiveBoard] = useState<BoardSpec>(BOARDS_DATA[0]);
@@ -125,79 +137,15 @@ export const HardwareHub: React.FC<HardwareHubProps> = ({
       </div>
 
       {/* ======================================================== */}
-      {/* LANDING PAGE MODULES NAVIGATOR HUB (DISPOSIÇÃO DO MENU) */}
+      {/* DIRECTORY MEGA-MENU & LANDING PAGE INTERACTIVE QUICK NAV */}
       {/* ======================================================== */}
-      <div className="rounded-xl bg-[#121215] border border-[#27272a] p-4 sm:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-3 border-b border-[#27272a]">
-          <div>
-            <div className="flex items-center gap-2">
-              <Compass className="w-4 h-4 text-[#f27d26]" />
-              <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
-                Navegação da Plataforma: <span className="text-[#f27d26]">Módulos & Recursos</span>
-              </h2>
-            </div>
-            <p className="text-xs text-[#71717a] mt-0.5">
-              Explore os 9 módulos organizados por área de desenvolvimento, prototipagem e firmware
-            </p>
-          </div>
-          <span className="text-[10px] uppercase font-mono font-semibold px-2 py-0.5 rounded bg-[#18181b] text-[#f27d26] border border-[#27272a]">
-            9 Módulos Integrados
-          </span>
-        </div>
-
-        {/* 3 Categorized Rows / Columns for High Readability */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
-          {NAV_GROUPS.map((group) => (
-            <div 
-              key={group.id} 
-              className="p-3.5 sm:p-4 rounded-xl bg-[#09090b] border border-[#27272a] flex flex-col justify-between space-y-3"
-            >
-              <div>
-                <div className="flex items-center gap-2 text-xs font-bold text-[#f27d26] uppercase tracking-wider mb-1">
-                  <div className="p-1 rounded-md bg-[#18181b] border border-[#27272a] text-[#f27d26]">
-                    {group.icon}
-                  </div>
-                  <span>{group.name}</span>
-                </div>
-                <p className="text-[11px] text-[#71717a] mb-2 leading-relaxed">{group.description}</p>
-              </div>
-
-              <div className="space-y-1.5">
-                {group.items.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => onNavigateTab ? onNavigateTab(item.id) : undefined}
-                    className="w-full text-left p-2.5 rounded-lg bg-[#121215] hover:bg-[#18181b] border border-[#27272a] hover:border-[#f27d26]/60 transition-all flex items-center justify-between group/item"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="p-1.5 rounded-md bg-[#18181b] text-[#a1a1aa] group-hover/item:text-[#f27d26] transition-colors shrink-0">
-                        {item.icon}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-white group-hover/item:text-[#f27d26] transition-colors truncate">
-                          {item.label}
-                        </div>
-                        <div className="text-[10px] text-[#71717a] line-clamp-1 leading-tight">
-                          {item.description}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                      {item.badge && (
-                        <span className="text-[9px] font-mono font-bold text-[#f27d26] bg-[#18181b] px-1.5 py-0.5 rounded border border-[#27272a] hidden sm:inline">
-                          {item.badge}
-                        </span>
-                      )}
-                      <ArrowRight className="w-3.5 h-3.5 text-[#52525b] group-hover/item:text-[#f27d26] group-hover/item:translate-x-0.5 transition-all" />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <LandingQuickNavDirectory
+        onNavigateTab={onNavigateTab}
+        openMentorWithContext={openMentorWithContext}
+        openProtoboardModal={openProtoboardModal}
+        onOpenElectronicsGuide={onOpenElectronicsGuide}
+        onOpenComparator={() => setIsCompareOpen(true)}
+      />
 
       {/* Comparison Drawer / Section if open */}
       {isCompareOpen && (
@@ -352,6 +300,7 @@ export const HardwareHub: React.FC<HardwareHubProps> = ({
         {filteredBoards.map((board) => {
           const isSelected = activeBoard.id === board.id;
           const isCompared = comparisonIds.includes(board.id);
+          const isFav = favoriteBoardIds.includes(board.id);
 
           return (
             <div
@@ -370,19 +319,38 @@ export const HardwareHub: React.FC<HardwareHubProps> = ({
                     {board.badge || board.family}
                   </span>
                   
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleCompareId(board.id);
-                    }}
-                    className={`text-[10px] px-2 py-0.5 rounded font-medium uppercase tracking-wider transition-all ${
-                      isCompared
-                        ? 'bg-[#f27d26] text-black font-bold'
-                        : 'bg-[#18181b] text-[#71717a] hover:text-white border border-[#27272a]'
-                    }`}
-                  >
-                    {isCompared ? '✓ Comparando' : '+ Comparar'}
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {onToggleFavoriteBoard && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleFavoriteBoard(board.id);
+                        }}
+                        className={`p-1.5 rounded-lg border transition-all ${
+                          isFav
+                            ? 'bg-rose-950/50 border-rose-800/60 text-rose-500'
+                            : 'bg-[#18181b] border-[#27272a] text-[#71717a] hover:text-white'
+                        }`}
+                        title={isFav ? 'Remover dos favoritos' : 'Favoritar placa'}
+                      >
+                        <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : ''}`} />
+                      </button>
+                    )}
+
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleCompareId(board.id);
+                      }}
+                      className={`text-[10px] px-2 py-0.5 rounded font-medium uppercase tracking-wider transition-all ${
+                        isCompared
+                          ? 'bg-[#f27d26] text-black font-bold'
+                          : 'bg-[#18181b] text-[#71717a] hover:text-white border border-[#27272a]'
+                      }`}
+                    >
+                      {isCompared ? '✓ Comparando' : '+ Comparar'}
+                    </button>
+                  </div>
                 </div>
 
                 <h3 className="text-sm sm:text-base font-semibold text-white">
@@ -415,11 +383,28 @@ export const HardwareHub: React.FC<HardwareHubProps> = ({
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#27272a] flex items-center justify-between text-xs">
-                <span className="text-[#71717a] text-[11px]">Nível: <strong className="text-[#d4d4d8]">{board.difficulty}</strong></span>
-                <span className="text-[#f27d26] font-semibold text-[11px] flex items-center gap-1 uppercase tracking-wide">
-                  Detalhes & Código <ArrowRight className="w-3 h-3" />
-                </span>
+              <div className="mt-4 pt-3 border-t border-[#27272a] flex items-center justify-between text-xs gap-2">
+                <span className="text-[#71717a] text-[11px] truncate">Nível: <strong className="text-[#d4d4d8]">{board.difficulty}</strong></span>
+                
+                <div className="flex items-center gap-2">
+                  {onAddBoardToShopping && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onAddBoardToShopping(board);
+                      }}
+                      className="text-[11px] font-bold text-[#f27d26] hover:text-[#ff8c3a] bg-[#18181b] hover:bg-[#202024] border border-[#27272a] hover:border-[#f27d26]/50 px-2 py-1 rounded-md transition-all flex items-center gap-1"
+                      title="Adicionar à Lista de Compras"
+                    >
+                      <ShoppingCart className="w-3 h-3" />
+                      <span className="hidden sm:inline">+ Carrinho</span>
+                    </button>
+                  )}
+
+                  <span className="text-[#f27d26] font-semibold text-[11px] flex items-center gap-1 uppercase tracking-wide shrink-0">
+                    Detalhes <ArrowRight className="w-3 h-3" />
+                  </span>
+                </div>
               </div>
             </div>
           );
@@ -439,7 +424,31 @@ export const HardwareHub: React.FC<HardwareHubProps> = ({
             <p className="text-[#a1a1aa] text-xs mt-1">{activeBoard.tagline}</p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            {onToggleFavoriteBoard && (
+              <button
+                onClick={() => onToggleFavoriteBoard(activeBoard.id)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                  favoriteBoardIds.includes(activeBoard.id)
+                    ? 'bg-rose-950/40 text-rose-400 border-rose-800/50'
+                    : 'bg-[#121215] hover:bg-[#202024] text-[#a1a1aa] hover:text-white border-[#27272a]'
+                }`}
+              >
+                <Heart className={`w-3.5 h-3.5 ${favoriteBoardIds.includes(activeBoard.id) ? 'fill-rose-500 text-rose-500' : ''}`} />
+                <span>{favoriteBoardIds.includes(activeBoard.id) ? 'Favoritada' : 'Favoritar'}</span>
+              </button>
+            )}
+
+            {onAddBoardToShopping && (
+              <button
+                onClick={() => onAddBoardToShopping(activeBoard)}
+                className="flex items-center gap-1.5 bg-[#f27d26] hover:bg-[#ff8c3a] text-black font-extrabold px-3 py-1.5 rounded-lg text-xs uppercase tracking-wider transition-all shadow-md"
+              >
+                <ShoppingCart className="w-3.5 h-3.5" />
+                <span>+ Lista de Compras</span>
+              </button>
+            )}
+
             <button
               onClick={() => openMentorWithContext(`Quero desenvolver um projeto com ${activeBoard.name}. Quais os primeiros passos e cuidados?`)}
               className="flex items-center gap-1.5 bg-[#121215] hover:bg-[#202024] text-[#f4f4f5] px-3 py-1.5 rounded-lg text-xs font-medium border border-[#27272a] hover:border-[#f27d26]/60 transition-all"

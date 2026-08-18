@@ -9,21 +9,34 @@ import { TroubleshootingHub } from './components/TroubleshootingHub';
 import { CalculatorsHub } from './components/CalculatorsHub';
 import { QuizHub } from './components/QuizHub';
 import { KitPlannerHub } from './components/KitPlannerHub';
+import { FavoritesShoppingHub } from './components/FavoritesShoppingHub';
 import { AiMentorModal } from './components/AiMentorModal';
 import { UnifiedProject, ProjectDetailPage } from './components/ProjectDetailPage';
 import { CircuitSchematicModal } from './components/CircuitSchematicModal';
-import { TabType } from './types';
+import { TabType, FavoritesState, ShoppingListItem, BoardSpec, ComponentItem } from './types';
+import {
+  getStoredFavorites,
+  saveFavorites,
+  getStoredShoppingList,
+  saveShoppingList,
+  createShoppingItemFromBoard,
+  createShoppingItemFromComponent,
+  createShoppingItemFromBom,
+  parsePriceToNumber,
+} from './utils/favoritesManager';
 import { 
   Bot, 
   Cpu, 
-  Layers,
+  Layers, 
   Wrench, 
   FolderGit2, 
   Sparkles, 
-  Zap,
-  CheckCircle2,
-  Menu,
-  Grid
+  Zap, 
+  CheckCircle2, 
+  Menu, 
+  Grid,
+  Heart,
+  ShoppingCart
 } from 'lucide-react';
 
 export default function App() {
@@ -48,6 +61,140 @@ export default function App() {
     const saved = localStorage.getItem('mundo_maker_theme');
     return saved === 'dark' ? 'dark' : 'light';
   });
+
+  // Favorites & Shopping List State
+  const [favorites, setFavorites] = useState<FavoritesState>(() => getStoredFavorites());
+  const [shoppingList, setShoppingList] = useState<ShoppingListItem[]>(() => getStoredShoppingList());
+
+  useEffect(() => {
+    saveFavorites(favorites);
+  }, [favorites]);
+
+  useEffect(() => {
+    saveShoppingList(shoppingList);
+  }, [shoppingList]);
+
+  // Favorites toggles
+  const handleToggleFavoriteBoard = (boardId: string) => {
+    setFavorites(prev => {
+      const exists = prev.boardIds.includes(boardId);
+      return {
+        ...prev,
+        boardIds: exists ? prev.boardIds.filter(id => id !== boardId) : [...prev.boardIds, boardId]
+      };
+    });
+  };
+
+  const handleToggleFavoriteComponent = (componentId: string) => {
+    setFavorites(prev => {
+      const exists = prev.componentIds.includes(componentId);
+      return {
+        ...prev,
+        componentIds: exists ? prev.componentIds.filter(id => id !== componentId) : [...prev.componentIds, componentId]
+      };
+    });
+  };
+
+  const handleToggleFavoriteProject = (projectId: string) => {
+    setFavorites(prev => {
+      const exists = prev.projectIds.includes(projectId);
+      return {
+        ...prev,
+        projectIds: exists ? prev.projectIds.filter(id => id !== projectId) : [...prev.projectIds, projectId]
+      };
+    });
+  };
+
+  // Shopping list actions
+  const handleAddBoardToShopping = (board: BoardSpec, qty = 1) => {
+    const item = createShoppingItemFromBoard(board, qty);
+    setShoppingList(prev => {
+      const existingIdx = prev.findIndex(i => i.name === item.name);
+      if (existingIdx >= 0) {
+        const updated = [...prev];
+        updated[existingIdx].quantity += qty;
+        return updated;
+      }
+      return [item, ...prev];
+    });
+  };
+
+  const handleAddComponentToShopping = (comp: ComponentItem, qty = 1) => {
+    const item = createShoppingItemFromComponent(comp, qty);
+    setShoppingList(prev => {
+      const existingIdx = prev.findIndex(i => i.name === item.name);
+      if (existingIdx >= 0) {
+        const updated = [...prev];
+        updated[existingIdx].quantity += qty;
+        return updated;
+      }
+      return [item, ...prev];
+    });
+  };
+
+  const handleAddProjectBomToShopping = (
+    projectTitle: string,
+    bom: Array<{ item: string; quantity: number; approxCost: string; purpose: string }>
+  ) => {
+    const items = createShoppingItemFromBom(projectTitle, bom);
+    setShoppingList(prev => {
+      let updated = [...prev];
+      items.forEach(newItem => {
+        const existingIdx = updated.findIndex(i => i.name === newItem.name && i.sourceProjectTitle === projectTitle);
+        if (existingIdx >= 0) {
+          updated[existingIdx].quantity += newItem.quantity;
+        } else {
+          updated.push(newItem);
+        }
+      });
+      return updated;
+    });
+  };
+
+  const handleUpdateShoppingQuantity = (id: string, newQty: number) => {
+    setShoppingList(prev =>
+      prev
+        .map(item => {
+          if (item.id === id) {
+            return newQty > 0 ? { ...item, quantity: newQty } : null;
+          }
+          return item;
+        })
+        .filter(Boolean) as ShoppingListItem[]
+    );
+  };
+
+  const handleRemoveShoppingItem = (id: string) => {
+    setShoppingList(prev => prev.filter(i => i.id !== id));
+  };
+
+  const handleClearShoppingList = () => {
+    setShoppingList([]);
+  };
+
+  const handleClearPurchasedItems = () => {
+    setShoppingList(prev => prev.filter(i => !i.purchased));
+  };
+
+  const handleToggleShoppingItemPurchased = (id: string) => {
+    setShoppingList(prev =>
+      prev.map(item => (item.id === id ? { ...item, purchased: !item.purchased } : item))
+    );
+  };
+
+  const handleAddCustomShoppingItem = (
+    itemData: Omit<ShoppingListItem, 'id' | 'addedAt'>
+  ) => {
+    const newItem: ShoppingListItem = {
+      ...itemData,
+      id: `custom-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
+      addedAt: new Date().toISOString()
+    };
+    setShoppingList(prev => [newItem, ...prev]);
+  };
+
+  const totalFavoritesCount = favorites.boardIds.length + favorites.componentIds.length + favorites.projectIds.length;
+  const shoppingListCount = shoppingList.length;
 
   useEffect(() => {
     localStorage.setItem('mundo_maker_score', score.toString());
@@ -120,10 +267,12 @@ export default function App() {
         score={score}
         theme={theme}
         toggleTheme={toggleTheme}
+        favoritesCount={totalFavoritesCount}
+        shoppingListCount={shoppingListCount}
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 overflow-hidden min-w-0 pb-20 md:pb-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 overflow-x-hidden min-w-0 pb-24 md:pb-10">
         
         {/* If a full project detail page is open, render ProjectDetailPage */}
         {selectedProjectPage ? (
@@ -142,8 +291,12 @@ export default function App() {
               <HardwareHub
                 openMentorWithContext={openMentorWithContext}
                 onOpenElectronicsGuide={() => handleTabChange('electronics')}
+                openProtoboardModal={openProtoboardModal}
                 onNavigateTab={handleTabChange}
                 searchQuery={searchQuery}
+                favoriteBoardIds={favorites.boardIds}
+                onToggleFavoriteBoard={handleToggleFavoriteBoard}
+                onAddBoardToShopping={handleAddBoardToShopping}
               />
             )}
 
@@ -159,6 +312,9 @@ export default function App() {
               <ToolsSensorsHub
                 openMentorWithContext={openMentorWithContext}
                 searchQuery={searchQuery}
+                favoriteComponentIds={favorites.componentIds}
+                onToggleFavoriteComponent={handleToggleFavoriteComponent}
+                onAddComponentToShopping={handleAddComponentToShopping}
               />
             )}
 
@@ -168,6 +324,9 @@ export default function App() {
                 searchQuery={searchQuery}
                 onOpenFullProject={(id, type) => setSelectedProjectPage({ id, type })}
                 openProtoboardModal={openProtoboardModal}
+                favoriteProjectIds={favorites.projectIds}
+                onToggleFavoriteProject={handleToggleFavoriteProject}
+                onAddProjectBomToShopping={handleAddProjectBomToShopping}
               />
             )}
 
@@ -201,82 +360,52 @@ export default function App() {
             {activeTab === 'kits' && (
               <KitPlannerHub />
             )}
+
+            {activeTab === 'favorites' && (
+              <FavoritesShoppingHub
+                favorites={favorites}
+                shoppingList={shoppingList}
+                onToggleFavoriteBoard={handleToggleFavoriteBoard}
+                onToggleFavoriteComponent={handleToggleFavoriteComponent}
+                onToggleFavoriteProject={handleToggleFavoriteProject}
+                onAddBoardToShopping={handleAddBoardToShopping}
+                onAddComponentToShopping={handleAddComponentToShopping}
+                onAddProjectBomToShopping={handleAddProjectBomToShopping}
+                onUpdateQuantity={handleUpdateShoppingQuantity}
+                onRemoveShoppingItem={handleRemoveShoppingItem}
+                onTogglePurchased={handleToggleShoppingItemPurchased}
+                onAddCustomShoppingItem={handleAddCustomShoppingItem}
+                onClearShoppingList={handleClearShoppingList}
+                onClearPurchasedItems={handleClearPurchasedItems}
+                onNavigateTab={handleTabChange}
+                openMentorWithContext={openMentorWithContext}
+              />
+            )}
           </>
         )}
 
       </main>
 
-      {/* Floating Action Button for AI Mentor (Desktop / Tablet) */}
-      <div className="fixed bottom-16 md:bottom-6 right-4 sm:right-6 z-30">
+      {/* Floating Action Button for AI Mentor (Hidden on Mobile because Bottom Bar has direct IA button) */}
+      <div className="hidden sm:flex fixed bottom-6 right-6 z-30">
         <button
           onClick={() => {
             setMentorContext('');
             setMentorMode('chat');
             setIsMentorOpen(true);
           }}
-          className="group relative flex items-center gap-2 bg-[#f27d26] hover:bg-[#ff8c3a] text-black font-extrabold px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full shadow-xl shadow-[#f27d26]/20 transition-all hover:scale-105 active:scale-95 border border-[#f27d26]/60 uppercase tracking-wide text-xs"
+          className="group relative flex items-center gap-2 bg-[#f27d26] hover:bg-[#ff8c3a] text-black font-extrabold px-4 py-3 rounded-full shadow-xl shadow-[#f27d26]/20 transition-all hover:scale-105 active:scale-95 border border-[#f27d26]/60 uppercase tracking-wide text-xs"
           id="floating-mentor-trigger"
           title="Abrir Mentor Maker IA"
         >
           <div className="relative">
-            <Bot className="w-4 h-4 sm:w-5 sm:h-5" />
+            <Bot className="w-5 h-5" />
             <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
             <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400" />
           </div>
-          <span className="font-extrabold pr-0.5 hidden xs:inline sm:inline">
+          <span className="font-extrabold pr-0.5">
             Mentor IA
           </span>
-        </button>
-      </div>
-
-      {/* Mobile Bottom Quick Navigation Bar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#09090b]/95 backdrop-blur-lg border-t border-[#27272a] px-2 py-1.5 flex items-center justify-around text-[10px] font-medium text-[#a1a1aa]">
-        <button
-          onClick={() => handleTabChange('hardware')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg transition-colors ${
-            activeTab === 'hardware' && !selectedProjectPage ? 'text-[#f27d26] font-bold' : 'hover:text-white'
-          }`}
-        >
-          <Cpu className="w-4 h-4" />
-          <span>Placas</span>
-        </button>
-        <button
-          onClick={() => handleTabChange('electronics')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg transition-colors ${
-            activeTab === 'electronics' && !selectedProjectPage ? 'text-[#f27d26] font-bold' : 'hover:text-white'
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-          <span>Silício</span>
-        </button>
-        <button
-          onClick={() => handleTabChange('projects')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg transition-colors ${
-            activeTab === 'projects' || selectedProjectPage ? 'text-[#f27d26] font-bold' : 'hover:text-white'
-          }`}
-        >
-          <FolderGit2 className="w-4 h-4" />
-          <span>Projetos</span>
-        </button>
-        <button
-          onClick={() => handleTabChange('components')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg transition-colors ${
-            activeTab === 'components' && !selectedProjectPage ? 'text-[#f27d26] font-bold' : 'hover:text-white'
-          }`}
-        >
-          <Wrench className="w-4 h-4" />
-          <span>Sensores</span>
-        </button>
-        <button
-          onClick={() => {
-            setMentorContext('');
-            setMentorMode('chat');
-            setIsMentorOpen(true);
-          }}
-          className="flex flex-col items-center gap-1 py-1 px-2 rounded-lg text-[#f27d26] font-bold hover:text-[#ff8c3a]"
-        >
-          <Bot className="w-4 h-4" />
-          <span>IA</span>
         </button>
       </div>
 
@@ -373,6 +502,12 @@ export default function App() {
               <li>
                 <button onClick={() => handleTabChange('kits')} className="hover:text-white transition-colors text-left">
                   Guia de Compras
+                </button>
+              </li>
+              <li>
+                <button onClick={() => handleTabChange('favorites')} className="hover:text-[#f27d26] transition-colors text-left flex items-center gap-1 text-[#f27d26] font-semibold">
+                  <Heart className="w-3 h-3 fill-rose-500 text-rose-500" />
+                  Favoritos & Lista de Compras
                 </button>
               </li>
             </ul>

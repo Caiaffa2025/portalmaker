@@ -8,7 +8,31 @@ export type TabType =
   | 'calculators'
   | 'quizzes'
   | 'kits'
+  | 'favorites'
   | 'mentor';
+
+export interface ShoppingListItem {
+  id: string;
+  itemId: string;
+  itemType: 'board' | 'component' | 'project' | 'custom';
+  name: string;
+  category: string;
+  unitPrice: number;
+  unitPriceMin?: number;
+  unitPriceMax?: number;
+  priceDisplay: string;
+  quantity: number;
+  purchased: boolean;
+  notes?: string;
+  sourceProjectTitle?: string;
+  addedAt: string;
+}
+
+export interface FavoritesState {
+  boardIds: string[];
+  componentIds: string[];
+  projectIds: string[];
+}
 
 export interface BoardSpec {
   id: string;

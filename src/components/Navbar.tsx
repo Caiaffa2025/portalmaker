@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { TabType } from '../types';
 import { 
   Cpu, 
-  Layers,
+  Layers, 
   Wrench, 
   FolderGit2, 
   Sparkles, 
@@ -10,20 +10,22 @@ import {
   Calculator, 
   HelpCircle, 
   ShoppingBag, 
-  Bot,
-  Search,
-  CheckCircle,
-  Menu,
-  X,
-  ChevronRight,
-  ChevronDown,
-  Grid,
-  Sun,
-  Moon,
-  Compass,
-  ArrowRight,
-  Zap,
-  SlidersHorizontal
+  Bot, 
+  Search, 
+  CheckCircle, 
+  Menu, 
+  X, 
+  ChevronRight, 
+  ChevronDown, 
+  Grid, 
+  Sun, 
+  Moon, 
+  Compass, 
+  ArrowRight, 
+  Zap, 
+  SlidersHorizontal,
+  Heart,
+  ShoppingCart
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -36,6 +38,8 @@ interface NavbarProps {
   score: number;
   theme?: 'light' | 'dark';
   toggleTheme?: () => void;
+  favoritesCount?: number;
+  shoppingListCount?: number;
 }
 
 export interface NavGroup {
@@ -145,6 +149,14 @@ export const NAV_GROUPS: NavGroup[] = [
         description: 'Planejador de kit e orçamento de bancada',
         icon: <ShoppingBag className="w-4 h-4 shrink-0" />
       },
+      { 
+        id: 'favorites', 
+        label: 'Favoritos & Compras', 
+        shortLabel: 'Favoritos',
+        description: 'Componentes e placas salvos, lista de compras e cálculo de custo',
+        icon: <Heart className="w-4 h-4 shrink-0" />,
+        badge: 'Custo R$'
+      },
     ]
   }
 ];
@@ -161,6 +173,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   score,
   theme = 'light',
   toggleTheme,
+  favoritesCount = 0,
+  shoppingListCount = 0,
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
@@ -213,18 +227,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Brand & Logo */}
             <div 
               onClick={() => handleSelectTab('hardware')}
-              className="flex items-center gap-2.5 cursor-pointer group select-none shrink-0"
+              className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group select-none shrink-0"
               id="nav-logo-btn"
             >
-              <div className="w-8 h-8 bg-[#f27d26] rounded-xl flex items-center justify-center shadow-md shadow-[#f27d26]/20 group-hover:scale-105 transition-transform">
-                <span className="text-black font-black text-base">M</span>
+              <div className="w-7 h-7 sm:w-8 sm:h-8 bg-[#f27d26] rounded-xl flex items-center justify-center shadow-md shadow-[#f27d26]/20 group-hover:scale-105 transition-transform">
+                <span className="text-black font-black text-sm sm:text-base">M</span>
               </div>
               <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-sm sm:text-base font-bold tracking-tight text-white uppercase italic">
+                <div className="flex items-center gap-1 sm:gap-1.5">
+                  <span className="text-xs sm:text-base font-bold tracking-tight text-white uppercase italic truncate">
                     Mundo Maker
                   </span>
-                  <span className="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-[#18181b] text-[#f27d26] border border-[#f27d26]/30">
+                  <span className="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider px-1 sm:px-1.5 py-0.5 rounded bg-[#18181b] text-[#f27d26] border border-[#f27d26]/30">
                     PRO
                   </span>
                 </div>
@@ -259,12 +273,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Right Action Controls */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <div className="flex items-center gap-1 sm:gap-2">
               
               {/* Mobile Search Toggle */}
               <button
                 onClick={() => setIsMobileSearchOpen(!isMobileSearchOpen)}
-                className="md:hidden p-2 rounded-lg bg-[#18181b] border border-[#27272a] text-[#a1a1aa] hover:text-white"
+                className="md:hidden p-1.5 sm:p-2 rounded-lg bg-[#18181b] border border-[#27272a] text-[#a1a1aa] hover:text-white"
                 aria-label="Buscar"
               >
                 <Search className="w-4 h-4" />
@@ -296,7 +310,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <Compass className="w-4 h-4 text-[#f27d26]" />
                         <h4 className="text-xs font-bold uppercase tracking-wider text-white">Mapa de Módulos da Plataforma</h4>
                       </div>
-                      <span className="text-[10px] text-[#71717a] font-mono">9 Módulos Prontos</span>
+                      <span className="text-[10px] text-[#71717a] font-mono">{ALL_NAV_ITEMS.length} Módulos Integrados</span>
                     </div>
 
                     <div className="space-y-4 max-h-[70vh] overflow-y-auto scrollbar-thin pr-1">
@@ -367,10 +381,30 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
 
               {/* Score Pill */}
-              <div className="flex items-center gap-1.5 bg-[#18181b] px-2.5 py-1 rounded-lg border border-[#27272a] text-xs font-semibold text-[#f27d26]">
+              <div className="flex items-center gap-1 sm:gap-1.5 bg-[#18181b] px-2 sm:px-2.5 py-1 rounded-lg border border-[#27272a] text-xs font-semibold text-[#f27d26] shrink-0">
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span className="font-mono font-bold text-[11px] sm:text-xs">{score} XP</span>
+                <span className="font-mono font-bold text-[10px] sm:text-xs">{score} XP</span>
               </div>
+
+              {/* Favorites & Shopping List Quick Trigger */}
+              <button
+                id="open-favorites-btn"
+                onClick={() => handleSelectTab('favorites')}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all shrink-0 ${
+                  activeTab === 'favorites'
+                    ? 'bg-[#18181b] border-[#f27d26] text-[#f27d26]'
+                    : 'bg-[#18181b] hover:bg-[#202024] border-[#27272a] text-[#f4f4f5] hover:border-[#3f3f46]'
+                }`}
+                title="Favoritos e Lista de Compras Maker"
+              >
+                <Heart className={`w-3.5 h-3.5 ${favoritesCount > 0 ? 'text-rose-500 fill-rose-500' : 'text-[#f27d26]'}`} />
+                <span className="hidden sm:inline">Favoritos</span>
+                {(favoritesCount > 0 || shoppingListCount > 0) && (
+                  <span className="bg-[#f27d26] text-black text-[10px] font-black px-1.5 py-0.2 rounded-full font-mono">
+                    {shoppingListCount > 0 ? shoppingListCount : favoritesCount}
+                  </span>
+                )}
+              </button>
 
               {/* Protoboard Quick Trigger Button */}
               {openProtoboardModal && (
@@ -389,17 +423,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 id="open-ai-mentor-btn"
                 onClick={openMentorModal}
-                className="flex items-center gap-1.5 bg-[#f27d26] hover:bg-[#ff8c3a] text-black font-extrabold px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg text-xs transition-all hover:scale-105 active:scale-95 uppercase tracking-wide shrink-0 shadow-sm"
+                className="flex items-center gap-1.5 bg-[#f27d26] hover:bg-[#ff8c3a] text-black font-extrabold px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg text-xs transition-all hover:scale-105 active:scale-95 uppercase tracking-wide shrink-0 shadow-sm"
               >
-                <Bot className="w-4 h-4 shrink-0" />
+                <Bot className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span className="hidden sm:inline">Mentor IA</span>
-                <span className="sm:hidden text-[11px]">IA</span>
+                <span className="sm:hidden text-[10px] font-black">IA</span>
               </button>
 
               {/* Mobile Menu Hamburger */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="md:hidden p-2 rounded-lg bg-[#18181b] border border-[#27272a] text-[#a1a1aa] hover:text-white"
+                className="md:hidden p-1.5 sm:p-2 rounded-lg bg-[#18181b] border border-[#27272a] text-[#a1a1aa] hover:text-white"
                 aria-label="Menu"
               >
                 {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -436,10 +470,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* ======================================================== */}
           {/* CATEGORIZED & REFINED TAB NAVIGATION BAR */}
           {/* ======================================================== */}
-          <div className="border-t border-[#27272a]/80 py-2">
+          <div className="border-t border-[#27272a]/80 py-2 relative">
             <nav 
               ref={navTabsRef}
-              className="flex items-center gap-1.5 overflow-x-auto scrollbar-none text-xs w-full scroll-smooth"
+              className="flex items-center gap-1.5 overflow-x-auto scrollbar-none text-xs w-full scroll-smooth pb-0.5"
             >
               {NAV_GROUPS.map((group, gIdx) => (
                 <div key={group.id} className="flex items-center gap-1 shrink-0">
@@ -486,7 +520,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Mobile Drawer Menu Modal */}
         {isMobileMenuOpen && (
           <div className="md:hidden fixed inset-0 top-14 z-50 bg-[#09090b]/95 backdrop-blur-lg p-4 animate-fadeIn overflow-y-auto">
-            <div className="space-y-4 max-w-lg mx-auto pb-12">
+            <div className="space-y-4 max-w-lg mx-auto pb-24">
               
               {/* Quick Actions in Mobile Drawer */}
               <div className="grid grid-cols-2 gap-2">
@@ -566,10 +600,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* ======================================================== */}
       {/* PERSISTENT MOBILE BOTTOM QUICK NAV BAR (SMARTPHONES) */}
       {/* ======================================================== */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#09090b]/95 backdrop-blur-md border-t border-[#27272a] px-2 py-1.5 flex items-center justify-around">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#09090b]/95 backdrop-blur-md border-t border-[#27272a] px-2 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] flex items-center justify-around">
         <button
           onClick={() => handleSelectTab('hardware')}
-          className={`flex flex-col items-center justify-center p-1.5 rounded-lg text-[10px] font-medium transition-all ${
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-medium transition-all ${
             activeTab === 'hardware' ? 'text-[#f27d26] font-bold' : 'text-[#a1a1aa] hover:text-white'
           }`}
         >
@@ -578,8 +612,18 @@ export const Navbar: React.FC<NavbarProps> = ({
         </button>
 
         <button
+          onClick={() => handleSelectTab('electronics')}
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-medium transition-all ${
+            activeTab === 'electronics' ? 'text-[#f27d26] font-bold' : 'text-[#a1a1aa] hover:text-white'
+          }`}
+        >
+          <Layers className="w-4 h-4 mb-0.5" />
+          <span>Silício</span>
+        </button>
+
+        <button
           onClick={() => handleSelectTab('projects')}
-          className={`flex flex-col items-center justify-center p-1.5 rounded-lg text-[10px] font-medium transition-all ${
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-medium transition-all ${
             activeTab === 'projects' ? 'text-[#f27d26] font-bold' : 'text-[#a1a1aa] hover:text-white'
           }`}
         >
@@ -587,29 +631,29 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span>Projetos</span>
         </button>
 
-        {openProtoboardModal && (
+        {openProtoboardModal ? (
           <button
             onClick={() => openProtoboardModal()}
-            className="flex flex-col items-center justify-center p-1.5 rounded-lg text-[10px] font-medium text-[#f27d26] hover:text-[#ff8c3a] transition-all"
+            className="flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-medium text-[#f27d26] hover:text-[#ff8c3a] transition-all"
           >
             <Grid className="w-4 h-4 mb-0.5" />
             <span>Protoboard</span>
           </button>
+        ) : (
+          <button
+            onClick={() => handleSelectTab('calculators')}
+            className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-medium transition-all ${
+              activeTab === 'calculators' ? 'text-[#f27d26] font-bold' : 'text-[#a1a1aa] hover:text-white'
+            }`}
+          >
+            <Calculator className="w-4 h-4 mb-0.5" />
+            <span>Cálculo</span>
+          </button>
         )}
 
         <button
-          onClick={() => handleSelectTab('calculators')}
-          className={`flex flex-col items-center justify-center p-1.5 rounded-lg text-[10px] font-medium transition-all ${
-            activeTab === 'calculators' ? 'text-[#f27d26] font-bold' : 'text-[#a1a1aa] hover:text-white'
-          }`}
-        >
-          <Calculator className="w-4 h-4 mb-0.5" />
-          <span>Cálculo</span>
-        </button>
-
-        <button
           onClick={openMentorModal}
-          className="flex flex-col items-center justify-center p-1.5 rounded-lg text-[10px] font-bold text-[#f27d26] hover:text-[#ff8c3a] transition-all"
+          className="flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-bold text-[#f27d26] hover:text-[#ff8c3a] transition-all"
         >
           <Bot className="w-4 h-4 mb-0.5" />
           <span>Mentor IA</span>

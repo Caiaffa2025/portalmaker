@@ -22,7 +22,10 @@ import {
   Trophy,
   Cpu,
   Maximize2,
-  Grid
+  Grid,
+  Heart,
+  ShoppingCart,
+  Plus
 } from 'lucide-react';
 
 interface ProjectsHubProps {
@@ -30,6 +33,9 @@ interface ProjectsHubProps {
   searchQuery: string;
   onOpenFullProject?: (id: string, type: 'general' | 'esp32') => void;
   openProtoboardModal?: (presetId?: string) => void;
+  favoriteProjectIds?: string[];
+  onToggleFavoriteProject?: (projectId: string) => void;
+  onAddProjectBomToShopping?: (projectTitle: string, bom: Array<{ item: string; quantity: number; approxCost: string; purpose: string }>) => void;
 }
 
 const STORAGE_STEPS_KEY = 'mundo_maker_project_steps_progress';
@@ -40,10 +46,14 @@ export const ProjectsHub: React.FC<ProjectsHubProps> = ({
   searchQuery,
   onOpenFullProject,
   openProtoboardModal,
+  favoriteProjectIds = [],
+  onToggleFavoriteProject,
+  onAddProjectBomToShopping,
 }) => {
   const [hubMode, setHubMode] = useState<'all-projects' | 'esp32-gallery'>('all-projects');
   const [selectedLevel, setSelectedLevel] = useState<'all' | 'Iniciante' | 'Intermediário' | 'Avançado'>('all');
   const [activeProject, setActiveProject] = useState<ProjectItem>(PROJECTS_DATA[0]);
+  const [bomAddedFeedback, setBomAddedFeedback] = useState(false);
   
   // Persistent steps progress: map of projectId -> array of completed step indices
   const [projectStepsMap, setProjectStepsMap] = useState<Record<string, number[]>>(() => {
@@ -293,6 +303,7 @@ export const ProjectsHub: React.FC<ProjectsHubProps> = ({
         {filteredProjects.map((proj) => {
           const isSelected = activeProject.id === proj.id;
           const prog = getProjectProgress(proj.id, proj.steps.length);
+          const isFav = favoriteProjectIds.includes(proj.id);
 
           return (
             <div
@@ -307,9 +318,29 @@ export const ProjectsHub: React.FC<ProjectsHubProps> = ({
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2.5">
                   <DifficultyBadge level={proj.level} size="sm" showBars={true} showIcon={true} />
-                  <span className="text-xs text-[#71717a] font-medium flex items-center gap-1 font-mono">
-                    <Clock className="w-3.5 h-3.5 text-[#f27d26]" /> {proj.duration}
-                  </span>
+                  
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-[#71717a] font-medium flex items-center gap-1 font-mono">
+                      <Clock className="w-3.5 h-3.5 text-[#f27d26]" /> {proj.duration}
+                    </span>
+
+                    {onToggleFavoriteProject && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleFavoriteProject(proj.id);
+                        }}
+                        className={`p-1.5 rounded-lg border transition-all ${
+                          isFav
+                            ? 'bg-rose-950/50 border-rose-800/60 text-rose-500'
+                            : 'bg-[#18181b] border-[#27272a] text-[#71717a] hover:text-white'
+                        }`}
+                        title={isFav ? 'Remover dos favoritos' : 'Favoritar projeto'}
+                      >
+                        <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : ''}`} />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <h3 className="text-sm sm:text-base font-semibold text-white leading-snug">
@@ -505,12 +536,35 @@ export const ProjectsHub: React.FC<ProjectsHubProps> = ({
             
             {/* BOM Checklist */}
             <div className="lg:col-span-5 space-y-3 min-w-0 max-w-full">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between flex-wrap gap-2">
                 <h4 className="text-[10px] uppercase tracking-widest font-bold text-[#f27d26] flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5" />
                   Lista de Componentes (BOM)
                 </h4>
-                <span className="text-[10px] text-[#666666]">Marque o que já possui</span>
+                
+                {onAddProjectBomToShopping && (
+                  <button
+                    onClick={() => {
+                      onAddProjectBomToShopping(activeProject.title, activeProject.bom);
+                      setBomAddedFeedback(true);
+                      setTimeout(() => setBomAddedFeedback(false), 2500);
+                    }}
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#18181b] hover:bg-[#f27d26] hover:text-black border border-[#f27d26]/40 text-[#f27d26] text-[10px] font-bold uppercase tracking-wider transition-all"
+                    title="Adicionar todos os componentes deste projeto à Lista de Compras"
+                  >
+                    {bomAddedFeedback ? (
+                      <>
+                        <Check className="w-3 h-3 text-emerald-400" />
+                        <span>Adicionado!</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingCart className="w-3 h-3" />
+                        <span>+ Compras ({activeProject.bom.length})</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
 
               <div className="space-y-2">

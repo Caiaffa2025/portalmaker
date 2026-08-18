@@ -56,48 +56,36 @@ async function generateWithModelFallback(
     systemInstruction?: string;
     temperature?: number;
   }
-): Promise<string | null> {
+): Promise<{ text: string; model: string } | null> {
   const candidateModels = [
-    'gemini-3.7-flash',
     'gemini-3.1-flash-lite',
-    'gemini-flash-latest'
+    'gemini-flash-latest',
+    'gemini-3.7-flash',
   ];
 
   for (const modelName of candidateModels) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const response = await ai.models.generateContent({
-          model: modelName,
-          contents: params.contents,
-          config: {
-            systemInstruction: params.systemInstruction || SYSTEM_INSTRUCTION_MENTOR,
-            temperature: params.temperature ?? 0.6,
-          },
-        });
+    try {
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error(`Timeout after 7.5s for ${modelName}`)), 7500)
+      );
 
-        const text = response.text?.trim();
-        if (text) {
-          return text;
-        }
-      } catch (err: any) {
-        const errStatus = err?.status || err?.code || '';
-        const errMsg = String(err?.message || err || '');
-        const isTransient =
-          errStatus === 503 ||
-          errStatus === 429 ||
-          errStatus === 'UNAVAILABLE' ||
-          errStatus === 'RESOURCE_EXHAUSTED' ||
-          errMsg.includes('high demand') ||
-          errMsg.includes('temporarily') ||
-          errMsg.includes('overloaded');
+      const generatePromise = ai.models.generateContent({
+        model: modelName,
+        contents: params.contents,
+        config: {
+          systemInstruction: params.systemInstruction || SYSTEM_INSTRUCTION_MENTOR,
+          temperature: params.temperature ?? 0.6,
+        },
+      });
 
-        if (isTransient && attempt === 1) {
-          // Brief pause before retry
-          await new Promise((r) => setTimeout(r, 350));
-          continue;
-        }
-        break; // Move to next fallback model
+      const response = await Promise.race([generatePromise, timeoutPromise]);
+      const text = response?.text?.trim();
+      if (text) {
+        return { text, model: modelName };
       }
+    } catch (err: any) {
+      console.warn(`[Gemini Engine] Fallback from ${modelName}:`, err?.status || err?.message || err);
+      // Try next candidate model immediately
     }
   }
 
@@ -187,16 +175,17 @@ async function startServer() {
         }
 
         // Execute Gemini API call with automatic multi-model failover
-        const replyText = await generateWithModelFallback(ai, {
+        const result = await generateWithModelFallback(ai, {
           contents: conversationTurns,
           systemInstruction: SYSTEM_INSTRUCTION_MENTOR,
           temperature: 0.7,
         });
 
-        if (replyText) {
+        if (result?.text) {
           return res.json({ 
-            reply: replyText, 
+            reply: result.text, 
             source: 'gemini',
+            model: result.model,
             success: true 
           });
         }
@@ -234,18 +223,19 @@ Por favor, forneça em formato Markdown didático e direto:
 2. 🛠️ **Passo a Passo de Correção Física e de Software**: O que conectar ou alterar.
 3. 💻 **Código Corrigido e Otimizado**: Código C++ pronto para compilar na Arduino IDE / VS Code PlatformIO.`;
 
-        const diagnosticText = await generateWithModelFallback(ai, {
+        const result = await generateWithModelFallback(ai, {
           contents: prompt,
           systemInstruction: SYSTEM_INSTRUCTION_MENTOR,
           temperature: 0.3,
         });
 
-        if (diagnosticText) {
+        if (result?.text) {
           return res.json({
-            diagnostic: diagnosticText,
-            analysis: diagnosticText,
-            reply: diagnosticText,
+            diagnostic: result.text,
+            analysis: result.text,
+            reply: result.text,
             source: 'gemini',
+            model: result.model,
             success: true,
           });
         }
@@ -294,18 +284,19 @@ Estrutura obrigatória:
 5. 🛡️ **Cuidados Elétricos & Dicas de Ouro**
 6. 🌟 **Ideias para Expandir o Projeto no Futuro**`;
 
-        const planText = await generateWithModelFallback(ai, {
+        const result = await generateWithModelFallback(ai, {
           contents: prompt,
           systemInstruction: SYSTEM_INSTRUCTION_MENTOR,
           temperature: 0.6,
         });
 
-        if (planText) {
+        if (result?.text) {
           return res.json({
-            projectPlan: planText,
-            project: planText,
-            reply: planText,
+            projectPlan: result.text,
+            project: result.text,
+            reply: result.text,
             source: 'gemini',
+            model: result.model,
             success: true,
           });
         }
