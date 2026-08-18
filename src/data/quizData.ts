@@ -1,0 +1,117 @@
+import { QuizQuestion, BadgeItem } from '../types';
+
+export const QUIZ_QUESTIONS: QuizQuestion[] = [
+  {
+    id: 1,
+    category: 'identificacao',
+    question: 'Qual é a tensão lógica segura para os pinos GPIO do ESP32 (ESP-WROOM-32)?',
+    options: ['5.0V', '3.3V', '12.0V', '1.8V'],
+    correctIndex: 1,
+    explanation: 'O ESP32 opera com lógica de 3.3V. Ligar 5V diretamente em seus pinos GPIO pode danificar permanentemente o circuito interno do microcontrolador.',
+  },
+  {
+    id: 2,
+    category: 'eletronica',
+    question: 'Para alimentar um LED vermelho (queda de 2.0V, 15mA) em uma saída de 5.0V do Arduino, qual valor de resistor limitador é ideal?',
+    options: ['10Ω', '220Ω', '10kΩ', '1MΩ'],
+    correctIndex: 1,
+    explanation: 'Pela Lei de Ohm: R = (5.0V - 2.0V) / 0.015A = 3.0V / 0.015A = 200Ω. O resistor comercial mais próximo e seguro é 220Ω.',
+  },
+  {
+    id: 3,
+    category: 'logica',
+    question: 'Qual é o comportamento do pino digital configurado com `pinMode(2, INPUT_PULLUP)` quando o botão NÃO está pressionado?',
+    codeSnippet: 'pinMode(2, INPUT_PULLUP);\nint estado = digitalRead(2);',
+    options: [
+      'Retorna LOW (0)',
+      'Retorna HIGH (1)',
+      'O pino entra em curto-circuito',
+      'Retorna um valor analógico entre 0 e 1023',
+    ],
+    correctIndex: 1,
+    explanation: 'Com `INPUT_PULLUP`, o resistor interno puxa a linha para 5V/3.3V (HIGH). Quando o botão ligado ao GND é pressionado, ele vai para LOW.',
+  },
+  {
+    id: 4,
+    category: 'iot',
+    question: 'Qual pino analógico do ESP32 NÃO deve ser usado quando o rádio Wi-Fi estiver ativo no código?',
+    options: [
+      'Pinos do ADC1 (GPIO 32, 33, 34, 35, 36, 39)',
+      'Pinos do ADC2 (GPIO 0, 2, 4, 12, 13, 14, 15, 25, 26, 27)',
+      'Pino DAC1 (GPIO 25)',
+      'Pinos I2C (GPIO 21 e 22)',
+    ],
+    correctIndex: 1,
+    explanation: 'O conversor analógico-digital ADC2 é compartilhado internamente com a controladora do driver Wi-Fi. Quando o Wi-Fi está ligado, o ADC2 falha ao ler sensores.',
+  },
+  {
+    id: 5,
+    category: 'identificacao',
+    question: 'Qual barramento de comunicação utiliza apenas 2 fios chamados SDA (Dados) e SCL (Clock)?',
+    options: ['SPI', 'UART (Serial)', 'I2C (Two-Wire)', 'CAN Bus'],
+    correctIndex: 2,
+    explanation: 'O barramento I2C (Inter-Integrated Circuit) requer apenas duas linhas: SDA (Serial Data) e SCL (Serial Clock), além de VCC e GND.',
+  },
+  {
+    id: 6,
+    category: 'eletronica',
+    question: 'Por que é fundamental conectar o GND de uma fonte externa ao GND do Arduino ao alimentar motores com ponte H?',
+    options: [
+      'Para somar as tensões das duas fontes',
+      'Para estabelecer uma referência de tensão comum de 0V para os sinais de controle',
+      'Não é necessário, isolamento total é melhor',
+      'Para fazer o Arduino carregar a bateria externa',
+    ],
+    correctIndex: 1,
+    explanation: 'Sem um GND comum (Common Ground), o nível lógico HIGH de 5V do Arduino não terá referência de retorno em relação à ponte H, tornando o controle inoperante ou caótico.',
+  },
+  {
+    id: 7,
+    category: 'iot',
+    question: 'Qual é o modo de economia de energia do ESP32 que desliga a CPU principal mas mantém o temporizador RTC consumindo apenas ~10 a 15 microamperes?',
+    options: ['Modo Light Sleep', 'Modo Deep Sleep', 'Modo Standby Turbo', 'Modo FreeRTOS Idle'],
+    correctIndex: 1,
+    explanation: 'No modo Deep Sleep, os núcleos Xtensa e periféricos de alta velocidade são desligados, deixando apenas o coprocessador ULP/RTC ativo com consumo mínimo de bateria.',
+  },
+  {
+    id: 8,
+    category: 'logica',
+    question: 'Por que a função `delay()` deve ser evitada em projetos que exigem leitura contínua de sensores e botões?',
+    codeSnippet: 'digitalWrite(LED, HIGH);\ndelay(5000); // 5 segundos\ndigitalWrite(LED, LOW);',
+    options: [
+      'Porque gasta mais memória RAM',
+      'Porque ela trava a execução da CPU, impedindo o microcontrolador de ler outros pinos durante esse tempo',
+      'Porque ela descalibra o oscilador de cristal',
+      'Porque só funciona com placas antigas',
+    ],
+    correctIndex: 1,
+    explanation: '`delay()` é uma instrução bloqueante. Durante os 5000ms, nenhum botão ou sensor será processado. A alternativa profissional é usar a função não-bloqueante `millis()`.',
+  },
+];
+
+export const BADGES_DATA: BadgeItem[] = [
+  {
+    id: 'badge-solda',
+    name: 'Aprendiz do Ferro de Solda',
+    icon: 'Flame',
+    description: 'Acertou as primeiras perguntas sobre fundamentos de eletrônica e componentes.',
+    requirement: 'Acerte pelo menos 2 questões no Quiz.',
+    unlocked: false,
+  },
+  {
+    id: 'badge-esp',
+    name: 'Dominador do ESP32',
+    icon: 'Wifi',
+    description: 'Compreendeu os segredos de IoT, Wi-Fi e tensões de 3.3V.',
+    requirement: 'Acerte as questões de IoT e arquitetura de microcontroladores.',
+    unlocked: false,
+  },
+  {
+    id: 'badge-mestre-silicio',
+    name: 'Mestre do Silício',
+    icon: 'Award',
+    description: 'Gabaritou o desafio com pontuação máxima no ecossistema Maker!',
+    requirement: 'Acerte 100% das questões do Quiz Maker.',
+    unlocked: false,
+  },
+];

@@ -1,0 +1,6 @@
+{
+  "name": "Mundo Maker - Plataforma de Prototipagem & IoT",
+  "description": "Hub definitivo do Mundo Maker: guia completo de eletrônica e componentes de placas (Arduino, ESP32, RP2040, STM32), comparativos de hardware, projetos, calculadoras e Mentor IA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
