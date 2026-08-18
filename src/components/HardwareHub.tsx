@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BOARDS_DATA } from '../data/hardwareData';
-import { BoardSpec } from '../types';
+import { BoardSpec, TabType } from '../types';
 import { 
   Cpu, 
   Wifi, 
@@ -12,19 +12,32 @@ import {
   Layers, 
   DollarSign, 
   Flame,
-  ArrowRight
+  ArrowRight,
+  FolderGit2,
+  Sparkles,
+  AlertTriangle,
+  Calculator,
+  HelpCircle,
+  ShoppingBag,
+  Wrench,
+  Grid,
+  Compass,
+  CheckCircle2
 } from 'lucide-react';
+import { NAV_GROUPS } from './Navbar';
 
 interface HardwareHubProps {
   onSelectProjectForBoard?: (boardName: string) => void;
   openMentorWithContext: (context: string) => void;
   onOpenElectronicsGuide?: () => void;
+  onNavigateTab?: (tab: TabType) => void;
   searchQuery: string;
 }
 
 export const HardwareHub: React.FC<HardwareHubProps> = ({
   openMentorWithContext,
   onOpenElectronicsGuide,
+  onNavigateTab,
   searchQuery,
 }) => {
   const [selectedFamily, setSelectedFamily] = useState<'all' | 'arduino' | 'esp' | 'pico' | 'stm32' | 'raspberry'>('all');
@@ -108,6 +121,81 @@ export const HardwareHub: React.FC<HardwareHubProps> = ({
               <span>Dúvida sobre {activeBoard.name}</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* ======================================================== */}
+      {/* LANDING PAGE MODULES NAVIGATOR HUB (DISPOSIÇÃO DO MENU) */}
+      {/* ======================================================== */}
+      <div className="rounded-xl bg-[#121215] border border-[#27272a] p-4 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-3 border-b border-[#27272a]">
+          <div>
+            <div className="flex items-center gap-2">
+              <Compass className="w-4 h-4 text-[#f27d26]" />
+              <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
+                Navegação da Plataforma: <span className="text-[#f27d26]">Módulos & Recursos</span>
+              </h2>
+            </div>
+            <p className="text-xs text-[#71717a] mt-0.5">
+              Explore os 9 módulos organizados por área de desenvolvimento, prototipagem e firmware
+            </p>
+          </div>
+          <span className="text-[10px] uppercase font-mono font-semibold px-2 py-0.5 rounded bg-[#18181b] text-[#f27d26] border border-[#27272a]">
+            9 Módulos Integrados
+          </span>
+        </div>
+
+        {/* 3 Categorized Rows / Columns for High Readability */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
+          {NAV_GROUPS.map((group) => (
+            <div 
+              key={group.id} 
+              className="p-3.5 sm:p-4 rounded-xl bg-[#09090b] border border-[#27272a] flex flex-col justify-between space-y-3"
+            >
+              <div>
+                <div className="flex items-center gap-2 text-xs font-bold text-[#f27d26] uppercase tracking-wider mb-1">
+                  <div className="p-1 rounded-md bg-[#18181b] border border-[#27272a] text-[#f27d26]">
+                    {group.icon}
+                  </div>
+                  <span>{group.name}</span>
+                </div>
+                <p className="text-[11px] text-[#71717a] mb-2 leading-relaxed">{group.description}</p>
+              </div>
+
+              <div className="space-y-1.5">
+                {group.items.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => onNavigateTab ? onNavigateTab(item.id) : undefined}
+                    className="w-full text-left p-2.5 rounded-lg bg-[#121215] hover:bg-[#18181b] border border-[#27272a] hover:border-[#f27d26]/60 transition-all flex items-center justify-between group/item"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="p-1.5 rounded-md bg-[#18181b] text-[#a1a1aa] group-hover/item:text-[#f27d26] transition-colors shrink-0">
+                        {item.icon}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-white group-hover/item:text-[#f27d26] transition-colors truncate">
+                          {item.label}
+                        </div>
+                        <div className="text-[10px] text-[#71717a] line-clamp-1 leading-tight">
+                          {item.description}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                      {item.badge && (
+                        <span className="text-[9px] font-mono font-bold text-[#f27d26] bg-[#18181b] px-1.5 py-0.5 rounded border border-[#27272a] hidden sm:inline">
+                          {item.badge}
+                        </span>
+                      )}
+                      <ArrowRight className="w-3.5 h-3.5 text-[#52525b] group-hover/item:text-[#f27d26] group-hover/item:translate-x-0.5 transition-all" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

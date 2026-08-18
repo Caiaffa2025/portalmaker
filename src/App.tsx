@@ -142,6 +142,7 @@ export default function App() {
               <HardwareHub
                 openMentorWithContext={openMentorWithContext}
                 onOpenElectronicsGuide={() => handleTabChange('electronics')}
+                onNavigateTab={handleTabChange}
                 searchQuery={searchQuery}
               />
             )}
