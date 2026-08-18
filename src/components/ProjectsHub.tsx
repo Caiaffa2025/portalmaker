@@ -289,7 +289,7 @@ export const ProjectsHub: React.FC<ProjectsHubProps> = ({
           </div>
 
       {/* Projects Selection Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
         {filteredProjects.map((proj) => {
           const isSelected = activeProject.id === proj.id;
           const prog = getProjectProgress(proj.id, proj.steps.length);
